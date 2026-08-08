@@ -405,9 +405,22 @@ public class DeliveryCenter
         return false;
     }
 
+    #region Question 8 - Update DeliveryCenter
+    // The Shipment array, AddShipment(), RemoveShipment(), and both indexers above
+    // are reused unchanged from Assignment 02. PrintAllShipments() below already
+    // loops through the array and simply calls shipment.PrintShipment() - no
+    // manual type-checking - so that single call resolves to a different override
+    // per object at runtime (dynamic binding).
+    #endregion
     public void PrintAllShipments()
     {
         Console.WriteLine($"Delivery Center: {CenterName}");
+
+        #region Question 8 - Update DeliveryCenter
+        if (Driver is not null)
+            Console.WriteLine($"Driver: {Driver.FullName}");
+        #endregion
+
         Console.WriteLine("--- Shipments ---");
 
         bool hasShipments = false;
