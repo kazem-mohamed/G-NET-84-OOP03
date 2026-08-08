@@ -297,7 +297,38 @@ public class InternationalShipment : Shipment
         Console.WriteLine($"Destination Country: {DestinationCountry}");
         Console.WriteLine($"Customs Fee: {CustomsFee} EGP");
     }
+
+    #region Question 11 - Sealed Method
+    public virtual void GenerateCustomsReport()
+    {
+        Console.WriteLine($"Customs Report - Tracking: {TrackingCode}, Destination: {DestinationCountry}, Customs Fee: {CustomsFee} EGP");
+    }
+    #endregion
 }
+
+#region Question 11 - Sealed Method
+public class PriorityInternationalShipment : InternationalShipment
+{
+    public PriorityInternationalShipment(
+        string trackingCode,
+        string description,
+        decimal weight,
+        decimal deliveryFee,
+        DeliveryAddress destination,
+        string destinationCountry,
+        decimal customsFee)
+        : base(trackingCode, description, weight, deliveryFee, destination, destinationCountry, customsFee)
+    {
+    }
+
+    // 'sealed override' - no class inheriting from PriorityInternationalShipment
+    // can override GenerateCustomsReport() any further.
+    public sealed override void GenerateCustomsReport()
+    {
+        Console.WriteLine($"[PRIORITY] Customs Report - Tracking: {TrackingCode}, Destination: {DestinationCountry}, Customs Fee: {CustomsFee} EGP");
+    }
+}
+#endregion
 
 #region Question 7 - Class Relationships
 // Composition: every Shipment already owns exactly one DeliveryAddress through the
