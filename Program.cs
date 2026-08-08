@@ -146,6 +146,21 @@ public class Shipment
         DeliveryFee = newFee;
     }
 
+    #region Question 3 - Update the Shipment Class
+    // EstimatedCost and PrintShipment are already declared 'virtual' (see above and
+    // below) - they were introduced that way in Assignment 02 and are kept unchanged.
+    // This section adds the overloaded weight-update methods.
+    public void UpdateWeight(decimal newWeight)
+    {
+        Weight = newWeight;
+    }
+
+    public void UpdateWeight(decimal newWeight, decimal extraPackingWeight)
+    {
+        Weight = newWeight + extraPackingWeight;
+    }
+    #endregion
+
     public virtual void PrintShipment()
     {
         Console.WriteLine($"Shipment Type: {GetType().Name}");
