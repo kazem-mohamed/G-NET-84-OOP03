@@ -573,3 +573,33 @@ b) Static Binding vs Dynamic Binding:
      declared as the base type Shipment.
 */
 #endregion
+
+#region Question 2 - Sealed Classes and Methods
+/*
+a) The purpose of the 'sealed' keyword on a class:
+
+   Marking a class 'sealed' prevents any other class from inheriting from it. It
+   is used to lock down a design once it is considered complete, to stop
+   unintended or unsafe extension of a type, and it lets the compiler/JIT skip
+   virtual-dispatch overhead for that type since no further overriding through it
+   is possible.
+
+b) Sealed class vs sealed method:
+
+   - A sealed class cannot be inherited from at all - no class can ever derive
+     from it.
+
+   - A sealed method is a member-level marker: it can only be applied to a method
+     that is already overriding a base virtual/abstract member, and it stops any
+     class that derives from the current class from overriding that method any
+     further. The containing class itself can still be inherited from - only that
+     one member is locked.
+
+c) Can a sealed method be overridden?
+
+   No. Once a method is marked 'sealed override', no class that derives from it
+   can override it again - attempting to do so is a compile-time error. A method
+   can only be sealed if it is already an override of a virtual or abstract
+   member; a brand new (non-override) method cannot be marked sealed.
+*/
+#endregion
