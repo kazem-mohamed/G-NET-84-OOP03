@@ -146,6 +146,21 @@ public class Shipment
         DeliveryFee = newFee;
     }
 
+    #region Question 3 - Update the Shipment Class
+    // EstimatedCost and PrintShipment are already declared 'virtual' (see above and
+    // below) - they were introduced that way in Assignment 02 and are kept unchanged.
+    // This section adds the overloaded weight-update methods.
+    public void UpdateWeight(decimal newWeight)
+    {
+        Weight = newWeight;
+    }
+
+    public void UpdateWeight(decimal newWeight, decimal extraPackingWeight)
+    {
+        Weight = newWeight + extraPackingWeight;
+    }
+    #endregion
+
     public virtual void PrintShipment()
     {
         Console.WriteLine($"Shipment Type: {GetType().Name}");
@@ -158,6 +173,18 @@ public class Shipment
     }
 }
 
+#region Question 5 - Override EstimatedCost
+// StandardShipment uses the inherited EstimatedCost calculation, unmodified.
+// ExpressShipment.EstimatedCost and InternationalShipment.EstimatedCost already
+// override it below as DeliveryFee + (Weight * 5) + ExtraFee / CustomsFee - this
+// was already in place from Assignment 02 and matches the required formulas.
+#endregion
+#region Question 4 - Constructor Chaining
+// StandardShipment, ExpressShipment, and InternationalShipment below already chain
+// to the base Shipment constructor via base(...) instead of repeating its
+// initialization code - this was already in place from Assignment 02 and is kept
+// unchanged.
+#endregion
 public class StandardShipment : Shipment
 {
     public StandardShipment(
@@ -169,6 +196,17 @@ public class StandardShipment : Shipment
         : base(trackingCode, description, weight, deliveryFee, destination)
     {
     }
+
+    #region Question 6 - Override PrintShipment()
+    // StandardShipment has no additional fields beyond the base set, so its
+    // override simply reuses the base printout.
+    // ExpressShipment and InternationalShipment already override PrintShipment()
+    // below (from Assignment 02) to append their own extra fields.
+    public override void PrintShipment()
+    {
+        base.PrintShipment();
+    }
+    #endregion
 }
 
 public class ExpressShipment : Shipment
@@ -259,7 +297,62 @@ public class InternationalShipment : Shipment
         Console.WriteLine($"Destination Country: {DestinationCountry}");
         Console.WriteLine($"Customs Fee: {CustomsFee} EGP");
     }
+
+    #region Question 11 - Sealed Method
+    public virtual void GenerateCustomsReport()
+    {
+        Console.WriteLine($"Customs Report - Tracking: {TrackingCode}, Destination: {DestinationCountry}, Customs Fee: {CustomsFee} EGP");
+    }
+    #endregion
 }
+
+#region Question 11 - Sealed Method
+public class PriorityInternationalShipment : InternationalShipment
+{
+    public PriorityInternationalShipment(
+        string trackingCode,
+        string description,
+        decimal weight,
+        decimal deliveryFee,
+        DeliveryAddress destination,
+        string destinationCountry,
+        decimal customsFee)
+        : base(trackingCode, description, weight, deliveryFee, destination, destinationCountry, customsFee)
+    {
+    }
+
+    // 'sealed override' - no class inheriting from PriorityInternationalShipment
+    // can override GenerateCustomsReport() any further.
+    public sealed override void GenerateCustomsReport()
+    {
+        Console.WriteLine($"[PRIORITY] Customs Report - Tracking: {TrackingCode}, Destination: {DestinationCountry}, Customs Fee: {CustomsFee} EGP");
+    }
+}
+#endregion
+
+#region Question 7 - Class Relationships
+// Composition: every Shipment already owns exactly one DeliveryAddress through the
+// 'Destination' property declared above. DeliveryAddress is a struct (value type),
+// so its value is embedded directly inside the owning Shipment and cannot outlive
+// it or be shared by reference - composition was already satisfied structurally
+// from Assignment 02, no change was needed there.
+
+// Aggregation: a Driver can exist independently of any DeliveryCenter. The
+// DeliveryCenter class below gets a Driver property to hold a reference to one.
+public class Driver
+{
+    public string DriverId { get; set; }
+    public string FullName { get; set; }
+    public string PhoneNumber { get; set; }
+
+    public Driver(string driverId, string fullName, string phoneNumber)
+    {
+        DriverId = driverId;
+        FullName = fullName;
+        PhoneNumber = phoneNumber;
+    }
+}
+#endregion
 
 public class DeliveryCenter
 {
@@ -267,6 +360,10 @@ public class DeliveryCenter
     private readonly Shipment[] shipments;
 
     public string CenterName { get; set; }
+
+    #region Question 7 - Class Relationships
+    public Driver Driver { get; set; }
+    #endregion
 
     public DeliveryCenter(string centerName)
     {
@@ -339,9 +436,22 @@ public class DeliveryCenter
         return false;
     }
 
+    #region Question 8 - Update DeliveryCenter
+    // The Shipment array, AddShipment(), RemoveShipment(), and both indexers above
+    // are reused unchanged from Assignment 02. PrintAllShipments() below already
+    // loops through the array and simply calls shipment.PrintShipment() - no
+    // manual type-checking - so that single call resolves to a different override
+    // per object at runtime (dynamic binding).
+    #endregion
     public void PrintAllShipments()
     {
         Console.WriteLine($"Delivery Center: {CenterName}");
+
+        #region Question 8 - Update DeliveryCenter
+        if (Driver is not null)
+            Console.WriteLine($"Driver: {Driver.FullName}");
+        #endregion
+
         Console.WriteLine("--- Shipments ---");
 
         bool hasShipments = false;
@@ -361,187 +471,178 @@ public class DeliveryCenter
     }
 }
 
+#region Question 10 - Sealed Class
+// CompletedShipment is marked 'sealed' - no other class can inherit from it.
+// e.g. "public class ArchivedShipment : CompletedShipment { }" would fail to
+// compile with "cannot derive from sealed type 'CompletedShipment'".
+public sealed class CompletedShipment : Shipment
+{
+    public CompletedShipment(
+        string trackingCode,
+        string description,
+        decimal weight,
+        decimal deliveryFee,
+        DeliveryAddress destination)
+        : base(trackingCode, description, weight, deliveryFee, destination)
+    {
+    }
+}
+#endregion
+
+#region Question 9 - Create DeliveryHelper
+public static class DeliveryHelper
+{
+    public static void PrintShipmentDetails(Shipment shipment)
+    {
+        shipment.PrintShipment();
+    }
+}
+#endregion
+
 public class Program
 {
     public static void Main(string[] args)
     {
-        Console.WriteLine("Smart Delivery Management System");
-        Console.Write("Enter delivery center name: ");
-        string centerName = ReadRequiredText();
+        #region Question 12 - Main() Checklist
 
-        DeliveryCenter center = new DeliveryCenter(centerName);
+        // a. Create a Driver.
+        Driver driver = new Driver("D001", "Ahmed Mohamed", "01012345678");
 
-        StandardShipment standardShipment = ReadStandardShipment();
-        ExpressShipment expressShipment = ReadExpressShipment();
-        InternationalShipment internationalShipment = ReadInternationalShipment();
+        // b. Create a DeliveryCenter.
+        DeliveryCenter center = new DeliveryCenter("Cairo Hub");
 
+        // c. Assign the Driver to the DeliveryCenter.
+        center.Driver = driver;
+
+        // d. Create one StandardShipment.
+        StandardShipment standardShipment = new StandardShipment(
+            "SH001", "Laptop", 3, 80, new DeliveryAddress("Cairo", "Tahrir St", 5));
+
+        // e. Create one ExpressShipment.
+        ExpressShipment expressShipment = new ExpressShipment(
+            "SH002", "Mobile Phone", 2, 60, new DeliveryAddress("Giza", "Haram St", 12), 30);
+
+        // f. Create one InternationalShipment.
+        InternationalShipment internationalShipment = new InternationalShipment(
+            "SH003", "Television", 8, 120, new DeliveryAddress("Alexandria", "Corniche St", 3),
+            "Germany", 100);
+
+        // g. Add all shipments to the DeliveryCenter.
         center.AddShipment(standardShipment);
         center.AddShipment(expressShipment);
         center.AddShipment(internationalShipment);
 
+        // h. Print all shipments using PrintAllShipments().
         Console.WriteLine();
         center.PrintAllShipments();
 
-        Console.Write("Enter a tracking code to search: ");
-        string searchCode = ReadRequiredText();
-        Shipment foundShipment = center[searchCode];
-
-        Console.WriteLine(foundShipment is null
-            ? "Shipment not found."
-            : $"Shipment found: {foundShipment.TrackingCode} - {foundShipment.Description}");
-
-        Console.Write("Enter a tracking code to remove: ");
-        string removeCode = ReadRequiredText();
-        bool removed = center.RemoveShipment(removeCode);
-
-        Console.WriteLine(removed
-            ? "Shipment removed successfully."
-            : "Shipment not found.");
-
+        // i. Call DeliveryHelper.PrintShipmentDetails() for each shipment.
         Console.WriteLine();
-        center.PrintAllShipments();
-    }
-
-    private static StandardShipment ReadStandardShipment()
-    {
+        Console.WriteLine("Printing Using DeliveryHelper...");
         Console.WriteLine();
-        Console.WriteLine("Enter Standard Shipment Data");
-        ShipmentData data = ReadShipmentData();
-
-        return new StandardShipment(
-            data.TrackingCode,
-            data.Description,
-            data.Weight,
-            data.DeliveryFee,
-            data.Destination);
-    }
-
-    private static ExpressShipment ReadExpressShipment()
-    {
+        DeliveryHelper.PrintShipmentDetails(standardShipment);
         Console.WriteLine();
-        Console.WriteLine("Enter Express Shipment Data");
-        ShipmentData data = ReadShipmentData();
-        decimal extraFee = ReadDecimal("Extra Fee: ", 0);
-
-        return new ExpressShipment(
-            data.TrackingCode,
-            data.Description,
-            data.Weight,
-            data.DeliveryFee,
-            data.Destination,
-            extraFee);
-    }
-
-    private static InternationalShipment ReadInternationalShipment()
-    {
+        DeliveryHelper.PrintShipmentDetails(expressShipment);
         Console.WriteLine();
-        Console.WriteLine("Enter International Shipment Data");
-        ShipmentData data = ReadShipmentData();
+        DeliveryHelper.PrintShipmentDetails(internationalShipment);
 
-        Console.Write("Destination Country: ");
-        string destinationCountry = ReadRequiredText();
-        decimal customsFee = ReadDecimal("Customs Fee: ", 0);
+        // j. Demonstrate both versions of UpdateWeight().
+        Console.WriteLine();
+        Console.WriteLine("Updating Weight...");
+        Console.WriteLine($"Original Weight: {standardShipment.Weight} KG");
+        standardShipment.UpdateWeight(5);
+        Console.WriteLine($"Updated Weight: {standardShipment.Weight} KG");
+        standardShipment.UpdateWeight(5, 0.5m);
+        Console.WriteLine($"Updated Weight After Packing: {standardShipment.Weight} KG");
 
-        return new InternationalShipment(
-            data.TrackingCode,
-            data.Description,
-            data.Weight,
-            data.DeliveryFee,
-            data.Destination,
-            destinationCountry,
-            customsFee);
-    }
-
-    private static ShipmentData ReadShipmentData()
-    {
-        Console.Write("Tracking Code: ");
-        string trackingCode = ReadRequiredText();
-
-        Console.Write("Description: ");
-        string description = ReadRequiredText();
-
-        decimal weight = ReadDecimal("Weight: ", 0.01m);
-        decimal deliveryFee = ReadDecimal("Delivery Fee: ", 0.01m);
-
-        Console.Write("City: ");
-        string city = ReadRequiredText();
-
-        Console.Write("Street: ");
-        string street = ReadRequiredText();
-
-        int buildingNumber = ReadInt("Building Number: ");
-        DeliveryAddress destination = new DeliveryAddress(city, street, buildingNumber);
-
-        return new ShipmentData(
-            trackingCode,
-            description,
-            weight,
-            deliveryFee,
-            destination);
-    }
-
-    private static string ReadRequiredText()
-    {
-        string input = Console.ReadLine();
-
-        while (string.IsNullOrWhiteSpace(input))
+        // k. Build a Shipment[] holding mixed types and print all of them in a loop.
+        Console.WriteLine();
+        Console.WriteLine("Printing Using Shipment[]...");
+        Console.WriteLine();
+        Shipment[] mixedShipments = { standardShipment, expressShipment, internationalShipment };
+        foreach (Shipment shipment in mixedShipments)
         {
-            Console.Write("Please enter a valid value: ");
-            input = Console.ReadLine();
+            shipment.PrintShipment();
+            Console.WriteLine();
         }
 
-        return input;
-    }
+        // l. Demonstrate the sealed class and the sealed method.
+        Console.WriteLine("Demonstrating sealed class and sealed method...");
+        Console.WriteLine();
 
-    private static decimal ReadDecimal(string prompt, decimal minimumValue)
-    {
-        Console.Write(prompt);
-        string input = Console.ReadLine();
+        // CompletedShipment is a sealed class - it cannot be inherited from further.
+        CompletedShipment completedShipment = new CompletedShipment(
+            "SH004", "Documents", 1, 40, new DeliveryAddress("Cairo", "Nasr St", 8));
+        completedShipment.PrintShipment();
 
-        while (!decimal.TryParse(input, out decimal value) || value < minimumValue)
-        {
-            Console.Write($"Please enter a number greater than or equal to {minimumValue}: ");
-            input = Console.ReadLine();
-        }
+        Console.WriteLine();
 
-        return decimal.Parse(input);
-    }
+        // PriorityInternationalShipment overrides and seals GenerateCustomsReport() -
+        // no class derived from it can override GenerateCustomsReport() again.
+        PriorityInternationalShipment priorityShipment = new PriorityInternationalShipment(
+            "SH005", "Medical Supplies", 5, 150, new DeliveryAddress("Cairo", "Zamalek St", 1),
+            "France", 80);
+        priorityShipment.GenerateCustomsReport();
 
-    private static int ReadInt(string prompt)
-    {
-        Console.Write(prompt);
-        string input = Console.ReadLine();
-
-        while (!int.TryParse(input, out int value))
-        {
-            Console.Write("Please enter a valid integer number: ");
-            input = Console.ReadLine();
-        }
-
-        return int.Parse(input);
-    }
-
-    private readonly struct ShipmentData
-    {
-        public ShipmentData(
-            string trackingCode,
-            string description,
-            decimal weight,
-            decimal deliveryFee,
-            DeliveryAddress destination)
-        {
-            TrackingCode = trackingCode;
-            Description = description;
-            Weight = weight;
-            DeliveryFee = deliveryFee;
-            Destination = destination;
-        }
-
-        public string TrackingCode { get; }
-        public string Description { get; }
-        public decimal Weight { get; }
-        public decimal DeliveryFee { get; }
-        public DeliveryAddress Destination { get; }
+        #endregion
     }
 }
+#endregion
+
+#region Question 1 - Overloading, Overriding, and Binding
+/*
+a) Method Overloading vs Method Overriding:
+
+   - Method Overloading means defining multiple methods with the same name in the
+     same class, but with different parameter lists (different number, type, or
+     order of parameters). The compiler decides which version to call based on the
+     arguments used at the call site, so it is resolved at compile time.
+
+   - Method Overriding means a derived class supplies a new implementation for a
+     method its base class already declared as virtual (or abstract), using the
+     exact same signature. Which implementation actually runs is decided at
+     runtime, based on the real type of the object, not the type of the variable.
+
+b) Static Binding vs Dynamic Binding:
+
+   - Static binding (early binding) resolves which method to call at compile time,
+     using the declared (compile-time) type of the variable. Non-virtual methods,
+     overloaded methods, and static methods are all resolved this way.
+
+   - Dynamic binding (late binding) resolves which method to call at runtime,
+     based on the actual (runtime) type of the object. This is how overridden
+     virtual methods work in C# - a call like shipment.PrintShipment() runs the
+     override that belongs to the object's real type, even when the variable is
+     declared as the base type Shipment.
+*/
+#endregion
+
+#region Question 2 - Sealed Classes and Methods
+/*
+a) The purpose of the 'sealed' keyword on a class:
+
+   Marking a class 'sealed' prevents any other class from inheriting from it. It
+   is used to lock down a design once it is considered complete, to stop
+   unintended or unsafe extension of a type, and it lets the compiler/JIT skip
+   virtual-dispatch overhead for that type since no further overriding through it
+   is possible.
+
+b) Sealed class vs sealed method:
+
+   - A sealed class cannot be inherited from at all - no class can ever derive
+     from it.
+
+   - A sealed method is a member-level marker: it can only be applied to a method
+     that is already overriding a base virtual/abstract member, and it stops any
+     class that derives from the current class from overriding that method any
+     further. The containing class itself can still be inherited from - only that
+     one member is locked.
+
+c) Can a sealed method be overridden?
+
+   No. Once a method is marked 'sealed override', no class that derives from it
+   can override it again - attempting to do so is a compile-time error. A method
+   can only be sealed if it is already an override of a virtual or abstract
+   member; a brand new (non-override) method cannot be marked sealed.
+*/
 #endregion
