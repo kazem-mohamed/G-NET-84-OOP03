@@ -299,12 +299,40 @@ public class InternationalShipment : Shipment
     }
 }
 
+#region Question 7 - Class Relationships
+// Composition: every Shipment already owns exactly one DeliveryAddress through the
+// 'Destination' property declared above. DeliveryAddress is a struct (value type),
+// so its value is embedded directly inside the owning Shipment and cannot outlive
+// it or be shared by reference - composition was already satisfied structurally
+// from Assignment 02, no change was needed there.
+
+// Aggregation: a Driver can exist independently of any DeliveryCenter. The
+// DeliveryCenter class below gets a Driver property to hold a reference to one.
+public class Driver
+{
+    public string DriverId { get; set; }
+    public string FullName { get; set; }
+    public string PhoneNumber { get; set; }
+
+    public Driver(string driverId, string fullName, string phoneNumber)
+    {
+        DriverId = driverId;
+        FullName = fullName;
+        PhoneNumber = phoneNumber;
+    }
+}
+#endregion
+
 public class DeliveryCenter
 {
     private const int Capacity = 20;
     private readonly Shipment[] shipments;
 
     public string CenterName { get; set; }
+
+    #region Question 7 - Class Relationships
+    public Driver Driver { get; set; }
+    #endregion
 
     public DeliveryCenter(string centerName)
     {
