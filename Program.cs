@@ -503,183 +503,88 @@ public class Program
 {
     public static void Main(string[] args)
     {
-        Console.WriteLine("Smart Delivery Management System");
-        Console.Write("Enter delivery center name: ");
-        string centerName = ReadRequiredText();
+        #region Question 12 - Main() Checklist
 
-        DeliveryCenter center = new DeliveryCenter(centerName);
+        // a. Create a Driver.
+        Driver driver = new Driver("D001", "Ahmed Mohamed", "01012345678");
 
-        StandardShipment standardShipment = ReadStandardShipment();
-        ExpressShipment expressShipment = ReadExpressShipment();
-        InternationalShipment internationalShipment = ReadInternationalShipment();
+        // b. Create a DeliveryCenter.
+        DeliveryCenter center = new DeliveryCenter("Cairo Hub");
 
+        // c. Assign the Driver to the DeliveryCenter.
+        center.Driver = driver;
+
+        // d. Create one StandardShipment.
+        StandardShipment standardShipment = new StandardShipment(
+            "SH001", "Laptop", 3, 80, new DeliveryAddress("Cairo", "Tahrir St", 5));
+
+        // e. Create one ExpressShipment.
+        ExpressShipment expressShipment = new ExpressShipment(
+            "SH002", "Mobile Phone", 2, 60, new DeliveryAddress("Giza", "Haram St", 12), 30);
+
+        // f. Create one InternationalShipment.
+        InternationalShipment internationalShipment = new InternationalShipment(
+            "SH003", "Television", 8, 120, new DeliveryAddress("Alexandria", "Corniche St", 3),
+            "Germany", 100);
+
+        // g. Add all shipments to the DeliveryCenter.
         center.AddShipment(standardShipment);
         center.AddShipment(expressShipment);
         center.AddShipment(internationalShipment);
 
+        // h. Print all shipments using PrintAllShipments().
         Console.WriteLine();
         center.PrintAllShipments();
 
-        Console.Write("Enter a tracking code to search: ");
-        string searchCode = ReadRequiredText();
-        Shipment foundShipment = center[searchCode];
-
-        Console.WriteLine(foundShipment is null
-            ? "Shipment not found."
-            : $"Shipment found: {foundShipment.TrackingCode} - {foundShipment.Description}");
-
-        Console.Write("Enter a tracking code to remove: ");
-        string removeCode = ReadRequiredText();
-        bool removed = center.RemoveShipment(removeCode);
-
-        Console.WriteLine(removed
-            ? "Shipment removed successfully."
-            : "Shipment not found.");
-
+        // i. Call DeliveryHelper.PrintShipmentDetails() for each shipment.
         Console.WriteLine();
-        center.PrintAllShipments();
-    }
-
-    private static StandardShipment ReadStandardShipment()
-    {
+        Console.WriteLine("Printing Using DeliveryHelper...");
         Console.WriteLine();
-        Console.WriteLine("Enter Standard Shipment Data");
-        ShipmentData data = ReadShipmentData();
-
-        return new StandardShipment(
-            data.TrackingCode,
-            data.Description,
-            data.Weight,
-            data.DeliveryFee,
-            data.Destination);
-    }
-
-    private static ExpressShipment ReadExpressShipment()
-    {
+        DeliveryHelper.PrintShipmentDetails(standardShipment);
         Console.WriteLine();
-        Console.WriteLine("Enter Express Shipment Data");
-        ShipmentData data = ReadShipmentData();
-        decimal extraFee = ReadDecimal("Extra Fee: ", 0);
-
-        return new ExpressShipment(
-            data.TrackingCode,
-            data.Description,
-            data.Weight,
-            data.DeliveryFee,
-            data.Destination,
-            extraFee);
-    }
-
-    private static InternationalShipment ReadInternationalShipment()
-    {
+        DeliveryHelper.PrintShipmentDetails(expressShipment);
         Console.WriteLine();
-        Console.WriteLine("Enter International Shipment Data");
-        ShipmentData data = ReadShipmentData();
+        DeliveryHelper.PrintShipmentDetails(internationalShipment);
 
-        Console.Write("Destination Country: ");
-        string destinationCountry = ReadRequiredText();
-        decimal customsFee = ReadDecimal("Customs Fee: ", 0);
+        // j. Demonstrate both versions of UpdateWeight().
+        Console.WriteLine();
+        Console.WriteLine("Updating Weight...");
+        Console.WriteLine($"Original Weight: {standardShipment.Weight} KG");
+        standardShipment.UpdateWeight(5);
+        Console.WriteLine($"Updated Weight: {standardShipment.Weight} KG");
+        standardShipment.UpdateWeight(5, 0.5m);
+        Console.WriteLine($"Updated Weight After Packing: {standardShipment.Weight} KG");
 
-        return new InternationalShipment(
-            data.TrackingCode,
-            data.Description,
-            data.Weight,
-            data.DeliveryFee,
-            data.Destination,
-            destinationCountry,
-            customsFee);
-    }
-
-    private static ShipmentData ReadShipmentData()
-    {
-        Console.Write("Tracking Code: ");
-        string trackingCode = ReadRequiredText();
-
-        Console.Write("Description: ");
-        string description = ReadRequiredText();
-
-        decimal weight = ReadDecimal("Weight: ", 0.01m);
-        decimal deliveryFee = ReadDecimal("Delivery Fee: ", 0.01m);
-
-        Console.Write("City: ");
-        string city = ReadRequiredText();
-
-        Console.Write("Street: ");
-        string street = ReadRequiredText();
-
-        int buildingNumber = ReadInt("Building Number: ");
-        DeliveryAddress destination = new DeliveryAddress(city, street, buildingNumber);
-
-        return new ShipmentData(
-            trackingCode,
-            description,
-            weight,
-            deliveryFee,
-            destination);
-    }
-
-    private static string ReadRequiredText()
-    {
-        string input = Console.ReadLine();
-
-        while (string.IsNullOrWhiteSpace(input))
+        // k. Build a Shipment[] holding mixed types and print all of them in a loop.
+        Console.WriteLine();
+        Console.WriteLine("Printing Using Shipment[]...");
+        Console.WriteLine();
+        Shipment[] mixedShipments = { standardShipment, expressShipment, internationalShipment };
+        foreach (Shipment shipment in mixedShipments)
         {
-            Console.Write("Please enter a valid value: ");
-            input = Console.ReadLine();
+            shipment.PrintShipment();
+            Console.WriteLine();
         }
 
-        return input;
-    }
+        // l. Demonstrate the sealed class and the sealed method.
+        Console.WriteLine("Demonstrating sealed class and sealed method...");
+        Console.WriteLine();
 
-    private static decimal ReadDecimal(string prompt, decimal minimumValue)
-    {
-        Console.Write(prompt);
-        string input = Console.ReadLine();
+        // CompletedShipment is a sealed class - it cannot be inherited from further.
+        CompletedShipment completedShipment = new CompletedShipment(
+            "SH004", "Documents", 1, 40, new DeliveryAddress("Cairo", "Nasr St", 8));
+        completedShipment.PrintShipment();
 
-        while (!decimal.TryParse(input, out decimal value) || value < minimumValue)
-        {
-            Console.Write($"Please enter a number greater than or equal to {minimumValue}: ");
-            input = Console.ReadLine();
-        }
+        Console.WriteLine();
 
-        return decimal.Parse(input);
-    }
+        // PriorityInternationalShipment overrides and seals GenerateCustomsReport() -
+        // no class derived from it can override GenerateCustomsReport() again.
+        PriorityInternationalShipment priorityShipment = new PriorityInternationalShipment(
+            "SH005", "Medical Supplies", 5, 150, new DeliveryAddress("Cairo", "Zamalek St", 1),
+            "France", 80);
+        priorityShipment.GenerateCustomsReport();
 
-    private static int ReadInt(string prompt)
-    {
-        Console.Write(prompt);
-        string input = Console.ReadLine();
-
-        while (!int.TryParse(input, out int value))
-        {
-            Console.Write("Please enter a valid integer number: ");
-            input = Console.ReadLine();
-        }
-
-        return int.Parse(input);
-    }
-
-    private readonly struct ShipmentData
-    {
-        public ShipmentData(
-            string trackingCode,
-            string description,
-            decimal weight,
-            decimal deliveryFee,
-            DeliveryAddress destination)
-        {
-            TrackingCode = trackingCode;
-            Description = description;
-            Weight = weight;
-            DeliveryFee = deliveryFee;
-            Destination = destination;
-        }
-
-        public string TrackingCode { get; }
-        public string Description { get; }
-        public decimal Weight { get; }
-        public decimal DeliveryFee { get; }
-        public DeliveryAddress Destination { get; }
+        #endregion
     }
 }
 #endregion
