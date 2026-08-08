@@ -173,6 +173,12 @@ public class Shipment
     }
 }
 
+#region Question 5 - Override EstimatedCost
+// StandardShipment uses the inherited EstimatedCost calculation, unmodified.
+// ExpressShipment.EstimatedCost and InternationalShipment.EstimatedCost already
+// override it below as DeliveryFee + (Weight * 5) + ExtraFee / CustomsFee - this
+// was already in place from Assignment 02 and matches the required formulas.
+#endregion
 #region Question 4 - Constructor Chaining
 // StandardShipment, ExpressShipment, and InternationalShipment below already chain
 // to the base Shipment constructor via base(...) instead of repeating its
