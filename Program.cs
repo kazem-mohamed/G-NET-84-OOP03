@@ -545,3 +545,31 @@ public class Program
     }
 }
 #endregion
+
+#region Question 1 - Overloading, Overriding, and Binding
+/*
+a) Method Overloading vs Method Overriding:
+
+   - Method Overloading means defining multiple methods with the same name in the
+     same class, but with different parameter lists (different number, type, or
+     order of parameters). The compiler decides which version to call based on the
+     arguments used at the call site, so it is resolved at compile time.
+
+   - Method Overriding means a derived class supplies a new implementation for a
+     method its base class already declared as virtual (or abstract), using the
+     exact same signature. Which implementation actually runs is decided at
+     runtime, based on the real type of the object, not the type of the variable.
+
+b) Static Binding vs Dynamic Binding:
+
+   - Static binding (early binding) resolves which method to call at compile time,
+     using the declared (compile-time) type of the variable. Non-virtual methods,
+     overloaded methods, and static methods are all resolved this way.
+
+   - Dynamic binding (late binding) resolves which method to call at runtime,
+     based on the actual (runtime) type of the object. This is how overridden
+     virtual methods work in C# - a call like shipment.PrintShipment() runs the
+     override that belongs to the object's real type, even when the variable is
+     declared as the base type Shipment.
+*/
+#endregion
