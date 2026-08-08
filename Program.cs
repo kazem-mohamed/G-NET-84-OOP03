@@ -440,6 +440,24 @@ public class DeliveryCenter
     }
 }
 
+#region Question 10 - Sealed Class
+// CompletedShipment is marked 'sealed' - no other class can inherit from it.
+// e.g. "public class ArchivedShipment : CompletedShipment { }" would fail to
+// compile with "cannot derive from sealed type 'CompletedShipment'".
+public sealed class CompletedShipment : Shipment
+{
+    public CompletedShipment(
+        string trackingCode,
+        string description,
+        decimal weight,
+        decimal deliveryFee,
+        DeliveryAddress destination)
+        : base(trackingCode, description, weight, deliveryFee, destination)
+    {
+    }
+}
+#endregion
+
 #region Question 9 - Create DeliveryHelper
 public static class DeliveryHelper
 {
