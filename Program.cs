@@ -440,6 +440,16 @@ public class DeliveryCenter
     }
 }
 
+#region Question 9 - Create DeliveryHelper
+public static class DeliveryHelper
+{
+    public static void PrintShipmentDetails(Shipment shipment)
+    {
+        shipment.PrintShipment();
+    }
+}
+#endregion
+
 public class Program
 {
     public static void Main(string[] args)
