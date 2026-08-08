@@ -196,6 +196,17 @@ public class StandardShipment : Shipment
         : base(trackingCode, description, weight, deliveryFee, destination)
     {
     }
+
+    #region Question 6 - Override PrintShipment()
+    // StandardShipment has no additional fields beyond the base set, so its
+    // override simply reuses the base printout.
+    // ExpressShipment and InternationalShipment already override PrintShipment()
+    // below (from Assignment 02) to append their own extra fields.
+    public override void PrintShipment()
+    {
+        base.PrintShipment();
+    }
+    #endregion
 }
 
 public class ExpressShipment : Shipment
