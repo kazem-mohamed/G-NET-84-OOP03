@@ -173,6 +173,12 @@ public class Shipment
     }
 }
 
+#region Question 4 - Constructor Chaining
+// StandardShipment, ExpressShipment, and InternationalShipment below already chain
+// to the base Shipment constructor via base(...) instead of repeating its
+// initialization code - this was already in place from Assignment 02 and is kept
+// unchanged.
+#endregion
 public class StandardShipment : Shipment
 {
     public StandardShipment(
